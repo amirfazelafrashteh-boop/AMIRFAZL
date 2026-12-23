@@ -1,0 +1,16 @@
+{
+  "name": "shahr-azar-amir-f",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shahr Azar AMIR-F Android wrapper",
+  "scripts": {
+    "build:web": "node -e \"require('fs').mkdirSync('www',{recursive:true}); require('fs').copyFileSync('index.html','www/index.html')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
