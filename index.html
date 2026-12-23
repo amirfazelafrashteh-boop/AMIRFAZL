@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>شهر آزار | AMIR-F</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101722;font-family:Tahoma,Arial;color:#fff;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:12px;right:14px;background:#07111dcc;border:1px solid #ffffff25;border-radius:12px;padding:9px 13px;font-size:13px}.top b{color:#ffd36a}.money{position:absolute;top:12px;left:14px;background:#07111dcc;border:1px solid #ffffff25;border-radius:12px;padding:9px 13px;color:#7df0ad;font-weight:bold}
+#hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#07111dcc;padding:8px 13px;border-radius:10px;font-size:11px;white-space:nowrap;color:#d9e6f5}
+#start{position:fixed;inset:0;background:linear-gradient(145deg,#07111dee,#101d2beF);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5;padding:22px}
+.panel{max-width:390px;width:100%;border:1px solid #ffffff2a;border-radius:22px;padding:28px 22px;background:#0b1725eF;box-shadow:0 20px 70px #0009}
+h1{margin:0 0 7px;font-size:30px;color:#ffd36a}small{color:#aabbd0}.btn{border:0;border-radius:13px;padding:14px 28px;background:linear-gradient(90deg,#d99b2b,#ffe08a);font-weight:bold;font-size:16px;margin-top:22px;color:#1b1b1b}
+#controls{position:fixed;inset:auto 0 22px 0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px;pointer-events:auto}
+.ctrl{border:1px solid #ffffff55;background:#07111dcc;color:white;border-radius:13px;font-size:21px;touch-action:none}
+#look{position:absolute;right:0;top:0;width:48%;height:75%;pointer-events:auto}
+#portrait{display:none;position:fixed;inset:0;background:#08111d;z-index:9;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media(orientation:portrait){#portrait{display:flex}}
+</style></head>
+<body>
+<div id="portrait">برای اجرای شهر آزار، گوشی را افقی بچرخانید.</div>
+<div id="hud"><div class="top">شهر آزار <b>AMIR-F</b>　|　<span id="clock">روز</span></div><div class="money">💰  $ 2,500</div><div id="hint">حرکت: دکمه‌های سمت چپ　 |　 چرخش دوربین: سمت راست صفحه</div></div>
+<div id="controls"><div class="pad"><button class="ctrl" data-k="w" style="grid-column:2">▲</button><button class="ctrl" data-k="a" style="grid-column:1;grid-row:2">◀</button><button class="ctrl" data-k="s" style="grid-column:2;grid-row:2">▼</button><button class="ctrl" data-k="d" style="grid-column:3;grid-row:2">▶</button></div><div><button class="ctrl" id="day" style="padding:14px;font-size:13px">روز / شب</button></div></div>
+<div id="start"><div class="panel"><h1>شهر آزار</h1><div style="font-size:15px;margin-bottom:12px">AMIR-F</div><small>نسخهٔ آزمایشی سه‌بعدی — گشت‌وگذار در شهر</small><br><button class="btn" id="play">شروع بازی</button><p><small>برای بهترین نمایش، گوشی را افقی نگه دار.</small></p></div></div>
+<div id="look"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{if(!window.THREE){document.querySelector('#start small').textContent='برای بارگذاری بازی، اینترنت را روشن کن و صفحه را دوباره باز کن.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9dc);scene.fog=new THREE.Fog(0x87b9dc,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x59604b,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-45,85,35);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x485b4d));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const road=mat(0x252b31),line=mat(0xd8d2b2),glass=mat(0x42677d,.25),wall=[0x9b9b91,0xb5a58e,0x777f8b,0xc0b9a7,0x697b83].map(c=>mat(c));
+for(let i=-4;i<=4;i++){box(i*34,.015,0,13,.03,500,road);box(0,.02,i*34,500,.03,13,road);box(i*34,.04,0,.18,.02,500,line);box(0,.04,i*34,500,.02,.18,line)}
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){if(Math.abs(x)<1&&Math.abs(z)<1)continue;let cx=x*34+17,cz=z*34+17;let h=10+Math.random()*34,w=10+Math.random()*9,d=10+Math.random()*9;let b=box(cx,h/2,cz,w,h,d,wall[Math.floor(Math.random()*wall.length)]);let floors=Math.floor(h/3);for(let f=1;f<floors;f++){for(let side of [-1,1]){let win=box(cx+side*(w/2+.015),f*3,cz, .06,1.25,d*.62,glass);win.castShadow=false;let win2=box(cx,f*3,cz+side*(d/2+.015),w*.62,1.25,.06,glass);win2.castShadow=false}}}
+const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),mat(0x202c48));body.position.y=1.15;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xc99068));head.position.y=2;player.add(head);player.position.set(0,0,5);
+const car=new THREE.Group();scene.add(car);const shell=new THREE.Mesh(new THREE.BoxGeometry(2.2,.7,4.1),mat(0xb72d24,.35));shell.position.y=.75;car.add(shell);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,1.8),glass);roof.position.set(0,1.35,-.2);car.add(roof);for(let x of [-1,1])for(let z of [-1.35,1.35]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x111111));wh.rotation.z=Math.PI/2;wh.position.set(x,.4,z);car.add(wh)}car.position.set(10,0,8);
+let keys={},yaw=0,night=false,started=false;const look=document.querySelector('#look');
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let px=0,py=0;look.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(e.buttons){yaw-=(e.clientX-px)*.006;px=e.clientX;py=e.clientY}});
+function toggle(){night=!night;scene.background.set(night?0x071326:0x87b9dc);scene.fog.color.set(night?0x071326:0x87b9dc);sun.intensity=night?.22:2.1;scene.traverse(o=>{if(o.material&&o.material===glass)o.material.color.set(night?0xffd77a:0x42677d)})}
+document.querySelector('#day').onclick=toggle;
+document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#start').style.display='none';document.querySelector('#controls').style.display='flex'};
+const clock=document.querySelector('#clock');let t=0;
+function animate(){requestAnimationFrame(animate);if(started){let dx=(keys.d?1:0)-(keys.a?1:0),dz=(keys.s?1:0)-(keys.w?1:0);let len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;let speed=.16;player.position.x+= (dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed;player.position.z+=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,5.5,player.position.z+Math.cos(yaw)*8);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.4,player.position.z);t+=.016;clock.textContent=night?'شب':'روز'}renderer.render(scene,camera)}
+camera.position.set(0,6,14);camera.lookAt(0,1,0);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
